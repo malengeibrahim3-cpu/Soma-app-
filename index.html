@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOMA APP - Learn Play Win</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffc800">
+<style>
+body{margin:0;font-family:Arial;background:#0f1e3c;color:white;text-align:center;-webkit-user-select:none;user-select:none}
+header{background:#ffc800;color:#0f1e3c;padding:18px;font-size:26px;font-weight:bold}
+.card{background:white;color:#333;margin:12px;padding:18px;border-radius:15px}
+button{background:#ffc800;border:0;padding:13px 20px;border-radius:10px;font-size:17px;font-weight:bold;margin:5px}
+input{padding:12px;font-size:18px;width:80%;border:2px solid #0f1e3c;border-radius:10px;text-align:center}
+#timer{font-size:22px;color:red;font-weight:bold}
+#cam{width:100%;max-width:280px;border-radius:10px;border:3px solid #ffc800}
+</style>
+</head>
+<body oncontextmenu="return false">
+<header>⚽ SOMA APP<br><span style="font-size:15px">LEARN • PLAY • WIN</span></header>
+<div class="card"><h2>👋 WELCOME TO SOMA APP!</h2><p>15 Questions • Pass 12 to Win • Winner Gets <b>2000 Coins</b></p><p>Camera MUST be ON. No Screenshot Allowed.</p><video id="cam" autoplay playsinline muted></video><br><button onclick="startCam()">📷 TURN CAMERA ON</button><p id="camMsg">Camera is OFF - Turn ON to Play</p></div>
+<div class="card"><p id="score">Score: 0/15 | Correct: 0 | Coins: 0</p><p id="timer"></p><button onclick="startGame()">▶ START GAME - 15 QUESTIONS</button></div>
+<div class="card" id="box"><h2 id="q">Tap START to begin!</h2><div id="opts"></div><p id="msg"></p></div>
+<script>
+let qs=[
+{q:"What is 5+5?",a:["10","12","9"],c:0},
+{q:"Capital of Uganda?",a:["Nairobi","Kampala","Kigali"],c:1},
+{q:"Football team players?",a:["9","10","11"],c:2},
+{q:"10 x 2 = ?",a:["20","12","22"],c:0},
+{q:"Biggest animal?",a:["Cat","Elephant","Dog"],c:1},
+{q:"What is 20-5?",a:["10","15","12"],c:1},
+{q:"Colour of Uganda flag? First colour?",a:["Black","Red","Yellow"],c:0},
+{q:"How many days in a week?",a:["5","6","7"],c:2},
+{q:"What is 3x3?",a:["6","9","12"],c:1},
+{q:"Which is a fruit?",a:["Carrot","Mango","Potato"],c:1},
+{q:"Sun rises from?",a:["West","North","East"],c:2},
+{q:"What is 100/10?",a:["10","20","5"],c:0},
+{q:"Which is water?",a:["H2O","CO2","O2"],c:0},
+{q:"How many months in a year?",a:["10","11","12"],c:2},
+{q:"TYPE: What is capital of Kenya? Type answer",type:"type",answer:"nairobi"}
+];
+let qi=0,correct=0,coins=0,camOn=false,timerInt,timeLeft;
+async function startCam(){try{let s=await navigator.mediaDevices.getUserMedia({video:true});document.getElementById("cam").srcObject=s;camOn=true;document.getElementById("camMsg").innerText="✅ Camera ON - You can Play!";}catch(e){alert("Please allow camera to play!");}}
+function startGame(){if(!camOn){alert("Please TURN CAMERA ON first!");return;}qi=0;correct=0;coins=0;updateScore();showQ();}
+function updateScore(){document.getElementById("score").innerText=`Score: ${qi}/15 | Correct: ${correct} | Coins: ${coins}`;}
+function startTimer(sec){clearInterval(timerInt);timeLeft=sec;document.getElementById("timer").innerText=`⏰ Time Left: ${timeLeft}s`;timerInt=setInterval(()=>{timeLeft--;document.getElementById("timer").innerText=`⏰ Time Left: ${timeLeft}s`;if(timeLeft<=0){clearInterval(timerInt);document.getElementById("msg").innerText="⏰ Time Up!";nextQ();}},1000);}
+function showQ(){if(qi>=15){finish();return;}let cur=qs[qi];document.getElementById("q").innerText=`Q${qi+1}/15: ${cur.q}`;document.getElementById("msg").innerText="";if(cur.type==="type"){startTimer(60);document.getElementById("opts").innerHTML=`<input id="typed" placeholder="Type answer here"><br><button onclick="checkType()">SUBMIT</button><p>Type answer in 1 Minute!</p>`;}else{startTimer(30);let h="";cur.a.forEach((o,i)=>{h+=`<button onclick="ans(${i})">${o}</button><br>`});document.getElementById("opts").innerHTML=h;}}
+function ans(i){clearInterval(timerInt);if(i===qs[qi].c){correct++;document.getElementById("msg").innerText="✅ Correct!";}else{document.getElementById("msg").innerText="❌ Wrong!";}nextQ();}
+function checkType(){clearInterval(timerInt);let v=document.getElementById("typed").value.toLowerCase().trim();if(v===qs[qi].answer){correct++;document.getElementById("msg").innerText="✅ Correct!";}else{document.getElementById("msg").innerText="❌ Wrong! Answer was Nairobi";}nextQ();}
+function nextQ(){qi++;updateScore();if(qi<15){setTimeout(showQ,1200);}else{setTimeout(finish,1200);}}
+function finish(){clearInterval(timerInt);document.getElementById("timer").innerText="";if(correct>=12){coins=2000;document.getElementById("q").innerText=`🎉 YOU WIN! You passed ${correct}/15`;document.getElementById("opts").innerHTML=`<h2>🏆 WINNER! 2000 COINS!</h2><button onclick="startGame()">Play Again</button>`;}else{document.getElementById("q").innerText=`😢 You got ${correct}/15. Need 12 to Win. Try Again!`;document.getElementById("opts").innerHTML=`<button onclick="startGame()">Try Again</button>`;}document.getElementById("score").innerText=`Final: Correct: ${correct}/15 | Coins: ${coins}`;}
+document.addEventListener("keyup",e=>{if(e.key==="PrintScreen"){document.body.innerHTML="<h1>🚫 Screenshot Not Allowed in SOMA</h1>";}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){document.getElementById("msg").innerText="⚠️ Don't leave app! Camera must stay ON";}});
+</script>
+</body>
+</html>

@@ -18,7 +18,7 @@ input,select{width:100%;padding:12px;margin:5px 0;border-radius:10px;border:0;fo
 <option value="football">⚽ Football</option>
 <option value="academic">📚 Academic</option>
 <option value="political">🏛️ Political</option>
-<option value="cre">✝️ CRE</option>
+<option value="cre">✝️ of CRE</option>
 <option value="biology">🧬 Biology</option>
 <option value="agric">🌾 Agriculture</option>
 <option value="chem">🧪 Chemistry</option>
@@ -42,3 +42,77 @@ input,select{width:100%;padding:12px;margin:5px 0;border-radius:10px;border:0;fo
 <div id="agentBox" class="hidden"><div class="card"><h3>🤖 SOMA Agent</h3><p>Ask me anything!</p><input id="qask" placeholder="e.g. What is photosynthesis?"><button onclick="askAgent()">ASK</button><p id="aans"></p><button onclick="location.reload()">BACK</button></div></div>
 <script>
 let QUESTIONS={
+  football:[
+{q:"Which club won 2025/26 Champions League?",o:["Arsenal","PSG","Real Madrid","Man City"],a:1,e:"PSG won"},
+{q:"Who won 2026 Ballon d'Or?",o:["Mbappe","Yamal","Dembele","Haaland"],a:2,e:"Dembele"},
+{q:"Which country won AFCON 2025?",o:["Morocco","Senegal","Nigeria","Ivory Coast"],a:1,e:"Senegal"},
+{q:"How many teams in 2026 World Cup?",o:["32","40","48","64"],a:2,e:"48 teams"},
+{q:"Which 3 host 2026 World Cup?",o:["USA, Mexico, Canada","USA, Brazil, England","Spain, Portugal, Morocco","USA, Canada, Brazil"],a:0,e:"USA Mexico Canada"},
+{q:"Top scorer 2025/26 Premier League?",o:["Haaland","Salah","Gyokeres","Isak"],a:0,e:"Haaland"},
+{q:"VAR means?",o:["Video Assistant Referee","Very Accurate Referee","Video And Replay","Virtual Attack Rule"],a:0,e:"Video Assistant Referee"},
+{q:"African team in 2022 WC semi?",o:["Senegal","Ghana","Morocco","Nigeria"],a:2,e:"Morocco"},
+{q:"How many yellows = red?",o:["1","2","3","4"],a:1,e:"2 yellows"},
+{q:"What is clean sheet?",o:["No goals conceded","No fouls","No cards","Win 1-0 only"],a:0,e:"No goals conceded"}
+],
+academic:[
+{q:"Name neighbour country of Uganda crossed by equator?",o:["Somalia","Rwanda","South Sudan","Kenya"],a:0,e:"Somalia"},
+{q:"What causes day and night?",o:["Rotation of earth","Moon lighting","Equinox","Duration change"],a:0,e:"Rotation"},
+{q:"Who is among founders of EAC?",o:["Uhuru Kenyatta","Yoweri Museveni","Dr Apollo Milton Obote","None"],a:2,e:"Obote"},
+{q:"Name one organ of EAC?",o:["East African Human Right","The Sectoral Committee","LEGCO","EAC Members of Parliament"],a:1,e:"Sectoral Committee"},
+{q:"Study of remains of early man is?",o:["Archaeology","Archaeologie","Archaeologist","None"],a:3,e:"None"},
+{q:"Who is LCI Nankonkolo B?",o:["Faibe Kempi","Edward Sejjabi","Sifuna Barasa","Edward Sajabi"],a:1,e:"Edward Sejjabi"},
+{q:"Which animal is kept for pork?",o:["Cow","Lion","Goat","Pig"],a:3,e:"Pig"},
+{q:"Disease caused by virus loss of appetite?",o:["Polio","Malaria","Typhoid","Measles"],a:3,e:"Measles"},
+{q:"Process plants make food is?",o:["Transpiration","Photosynthesis","Germination","Respiration"],a:1,e:"Photosynthesis"},
+{q:"Best way separating sand and salt?",o:["Sieving","Evaporation","Magnet","Dissolving + Evaporation + Filtration"],a:3,e:"Dissolve filter evaporate"},
+{q:"Girl accused ___ stealing money.",o:["of","for","with","about"],a:0,e:"Accused of"},
+{q:"Opposite of generous?",o:["Cheerful","Selfish","Stingy","Wealthy"],a:2,e:"Stingy"},
+{q:"Neither of girls ___ finished work.",o:["have","has","were","had"],a:1,e:"Neither has"},
+{q:"Area square side 5cm?",o:["26cm","25cm","5cm","25cm2"],a:3,e:"5x5=25cm2"},
+{q:"Chairperson LC3 Buwuni Town Council?",o:["Mosoti","Abali","Sitonaka","Ohello"],a:2,e:"Sitonaka"},
+{q:"How many parishes Buwuni Town Council?",o:["7","8","9","6"],a:1,e:"8"},
+{q:"Neighbouring school Nankonkolo from Bugosere?",o:["Buwuni P/S","Nahigunju","Buwuni Primary School","Buwuni Town Council"],a:0,e:"Buwuni P/S"},
+{q:"Organisation gave goats in Nankonkolo?",o:["Brah","Brack","Brac","Black"],a:2,e:"BRAC"},
+{q:"Largest fish caught in Uganda?",o:["Tilapia","Nile perch","Mud fish","Lung fish"],a:1,e:"Nile perch"},
+{q:"Frequency Eastern Voice?",o:["103.2","102.3","1023","1032"],a:1,e:"102.3"}
+],
+political:[
+{q:"Date Uganda 2026 election held?",o:["14 Jan 2026","15 Jan 2026","17 Jan 2026","12 Feb 2026"],a:1,e:"15 Jan 2026"},
+{q:"Who chairs Electoral Commission 2026?",o:["Badru Kiggundu","Bart Katureebe","Simon Byabakama","Alfred Okello"],a:2,e:"Byabakama"},
+{q:"% Museveni got 2026?",o:["58.64%","61.7%","71.65%","74.33%"],a:2,e:"71.65%"},
+{q:"2026 gave Museveni which term?",o:["Fifth","Sixth","Seventh","Eighth"],a:2,e:"Seventh"},
+{q:"Bobi Wine leader of which party?",o:["FDC","NUP","DP","UPC"],a:1,e:"NUP"},
+{q:"2017 amendment removed?",o:["Two-term limit","Upper age limit 75","Minimum age 35","Citizen by birth"],a:1,e:"Age 75"},
+{q:"Technology confirm voters identity?",o:["Ink cards","Photo ID","Biometric Kits","Fingerprint registers"],a:2,e:"Biometric"},
+{q:"Registered voters 2026?",o:["15.3m","18.1m","21.6m","25.4m"],a:2,e:"21.6m"},
+{q:"Win presidency first round?",o:["Highest votes","40%","Two-thirds","More than 50%"],a:3,e:"More than 50%"},
+{q:"IGG institution fights corruption?",o:["Auditor General","Inspectorate","DPP","URA"],a:1,e:"Inspectorate"},
+{q:"Country joined EAC 2016?",o:["Burundi","Rwanda","South Sudan","Somalia"],a:2,e:"South Sudan"},
+{q:"NOT permanent UN Security Council?",o:["China","Russia","India","UK"],a:2,e:"India"},
+{q:"AU launched which year?",o:["1963","1999","2002","2010"],a:2,e:"2002"},
+{q:"Separation of powers by?",o:["John Locke","Montesquieu","Karl Marx","Rousseau"],a:1,e:"Montesquieu"},
+{q:"LC level represents district?",o:["LC I","LC III","LC V","LC II"],a:2,e:"LC V"},
+{q:"Kingdoms restored in?",o:["1986","1993","1995","2005"],a:1,e:"1993"},
+{q:"First sub-Saharan independence?",o:["Ghana","Nigeria","Kenya","Tanzania"],a:0,e:"Ghana"},
+{q:"Final results published in?",o:["Hansard","Daily Monitor","Uganda Gazette","Order Paper"],a:2,e:"Uganda Gazette"}
+],
+cre:[
+{q:"Moses brother spokesman?",o:["Joshua","Aaron","Caleb","Levi"],a:1,e:"Aaron"},
+{q:"Sign covenant Abraham?",o:["Rainbow","Sabbath","Circumcision","Tablets"],a:2,e:"Circumcision"},
+{q:"Prophet rebuked David Bathsheba?",o:["Samuel","Nathan","Gad","Elisha"],a:1,e:"Nathan"},
+{q:"Solomon asked God at Gibeon?",o:["Long life","Wealth","Victory","Understanding mind"],a:3,e:"Understanding mind"},
+{q:"Jacob to Israel after?",o:["Dreamed ladder","Wrestled at Jabbok","Met Esau","Reached Egypt"],a:1,e:"Wrestled"},
+{q:"Ruth came from?",o:["Moab","Edom","Egypt","Philistia"],a:0,e:"Moab"},
+{q:"Prophet fed by ravens Cherith?",o:["Elisha","Elijah","Jeremiah","Isaiah"],a:1,e:"Elijah"},
+{q:"Rebuilt walls Jerusalem?",o:["Ezra","Zerubbabel","Nehemiah","Haggai"],a:2,e:"Nehemiah"},
+{q:"Beatitudes in?",o:["Farewell","Sermon on Mount","Olivet","Parable sower"],a:1,e:"Sermon on Mount"},
+{q:"Jesus fast wilderness?",o:["7 days","21 days","40 days","3 days"],a:2,e:"40 days"},
+{q:"Zacchaeus worked as?",o:["Fisherman","Tax collector","Pharisee","Centurion"],a:1,e:"Tax collector"},
+{q:"Denied resurrection?",o:["Pharisees","Zealots","Essenes","Sadducees"],a:3,e:"Sadducees"},
+{q:"Replaced Judas?",o:["Barnabas","Matthias","Silas","Timothy"],a:1,e:"Matthias"},
+{q:"Ananias Sapphira died because?",o:["Refused pray","Lied about money","Worshipped idols","Persecuted church"],a:1,e:"Lied"},
+{q:"Council Jerusalem Gentiles?",o:["Must circumcised","Must keep Law","Need not circumcised","Could not join"],a:2,e:"Need not"},
+{q:"Paul first journey with?",o:["Silas","Barnabas","Timothy","Luke"],a:1,e:"Barnabas"},
+{q:"Philemon runaway slave?",o:["Onesimus","Epaphras","Tychicus","Titus"],a:0,e:"Onesimus"},
+{q:"Daniel lions den reign of?",o:["Nebuchadnezzar","Belshazzar","Cyrus","Darius"],a:3,e:"Darius"}
+],

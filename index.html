@@ -37,3 +37,22 @@ input,select{width:95%;padding:10px;margin:5px 0;border-radius:8px;border:0}
 <button onclick="goHome()" style="background:#64748b">BACK</button>
 </div>
 <div id="admin" class="card hidden"></div>
+  <script>
+let QUESTIONS=JSON.parse(localStorage.getItem("somaQ")||`[{"cat":"BUWUNI","q":"What is 2+2?","a":["3","4","5","6"],"ans":1},{"cat":"NANKONKOLO","q":"Capital of Uganda?","a":["Nairobi","Kampala","Kigali","Dodoma"],"ans":1}]`);
+let validCodes=JSON.parse(localStorage.getItem("validCodes")||`["SOMA-1234","SOMA-4321"]`);
+let usedCodes=JSON.parse(localStorage.getItem("usedCodes")||`[]`);
+let winners=JSON.parse(localStorage.getItem("winners")||`[]`);
+let agents=JSON.parse(localStorage.getItem("agents")||`[]`);
+let curQ=[],qi=0,score=0,playerCode="";
+function save(){localStorage.setItem("somaQ",JSON.stringify(QUESTIONS));localStorage.setItem("validCodes",JSON.stringify(validCodes));localStorage.setItem("usedCodes",JSON.stringify(usedCodes));localStorage.setItem("winners",JSON.stringify(winners));localStorage.setItem("agents",JSON.stringify(agents));}
+function goHome(){["play","agent","adminLogin","admin"].forEach(id=>document.getElementById(id).classList.add("hidden"));document.getElementById("home").classList.remove("hidden");}
+function showPlay(){goHome();document.getElementById("home").classList.add("hidden");document.getElementById("play").classList.remove("hidden");}
+function showAgent(){goHome();document.getElementById("home").classList.add("hidden");document.getElementById("agent").classList.remove("hidden");}
+function showAdminLogin(){goHome();document.getElementById("home").classList.add("hidden");document.getElementById("adminLogin").classList.remove("hidden");}
+function checkCode(){let c=document.getElementById("agCode").value.trim().toUpperCase();if(validCodes.includes(c)&&!usedCodes.includes(c))document.getElementById("agRes").innerText="✅ VALID - Not Used Yet";else if(usedCodes.includes(c))document.getElementById("agRes").innerText="❌ ALREADY USED";else document.getElementById("agRes").innerText="❌ INVALID CODE";}
+function startPlay(){let c=document.getElementById("codeIn").value.trim().toUpperCase();if(!validCodes.includes(c)){alert("Invalid Code!");return;}if(usedCodes.includes(c)){alert("Code Already Used!");return;}playerCode=c;curQ=[...QUESTIONS].sort(()=>Math.random()-0.5).slice(0,5);qi=0;score=0;showQ();}
+function showQ(){if(qi>=curQ.length){let name=prompt("You scored "+score+"/"+curQ.length+" - Enter Your Name for Winners Board:");if(name){winners.push({name:name,score:score,code:playerCode,date:new Date().toLocaleDateString()});usedCodes.push(playerCode);save();}document.getElementById("quiz").innerHTML=`<h2>🎉 DONE! Score: ${score}/${curQ.length}</h2><button onclick="goHome()">HOME</button>`;return;}let q=curQ[qi];document.getElementById("quiz").innerHTML=`<h3>Q${qi+1}: ${q.q} <br><small>${q.cat}</small></h3>`+q.a.map((o,i)=>`<div class="opt" onclick="answer(${i})">${o}</div>`).join("");}
+function answer(i){if(i===curQ[qi].ans)score++;qi++;showQ();}
+function genCode(){let c="SOMA-"+Math.floor(1000+Math.random()*9000);validCodes.push(c);save();alert("New Code: "+c);showAdmin();}
+function clearUsedCodes(){if(!confirm("Clear ALL Used Codes?"))return;usedCodes=[];save();alert("✅ Used Codes Cleared! Old codes can be used again!");showAdmin();}
+function clearAll(){if(!confirm("RESET ALL? This deletes all codes!"))return;validCodes=[];usedCodes=[];save();alert("All Codes Reset!");showAdmin();

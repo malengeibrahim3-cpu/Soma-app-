@@ -7,14 +7,13 @@ body{background:#0f172a;color:#fff;font-family:Arial;text-align:center;margin:0;
 button{background:#22c55e;color:#fff;border:0;padding:12px;width:100%;border-radius:8px;margin:5px 0;font-size:16px;font-weight:bold}
 input,select{width:95%;padding:10px;margin:5px 0;border-radius:8px;border:0}
 .opt{background:#334155;padding:12px;margin:5px 0;border-radius:8px;text-align:left}
-.opt:active{background:#22c55e}
 .hidden{display:none}
 </style></head><body>
-<h1>🎮 SOMA QUIZ</h1>
+<h1>SOMA QUIZ</h1>
 <div id="home" class="card">
-<button onclick="showPlay()">▶️ PLAY</button>
-<button onclick="showAgent()">👤 AGENT</button>
-<button onclick="showAdminLogin()">🔐 ADMIN</button>
+<button onclick="showPlay()">PLAY</button>
+<button onclick="showAgent()">AGENT</button>
+<button onclick="showAdminLogin()">ADMIN</button>
 </div>
 <div id="play" class="card hidden">
 <h3>ENTER PLAY CODE</h3>
@@ -37,31 +36,3 @@ input,select{width:95%;padding:10px;margin:5px 0;border-radius:8px;border:0}
 <button onclick="goHome()" style="background:#64748b">BACK</button>
 </div>
 <div id="admin" class="card hidden"></div>
-  <script>
-let QUESTIONS=JSON.parse(localStorage.getItem("somaQ")||`[{"cat":"BUWUNI","q":"What is 2+2?","a":["3","4","5","6"],"ans":1},{"cat":"NANKONKOLO","q":"Capital of Uganda?","a":["Nairobi","Kampala","Kigali","Dodoma"],"ans":1}]`);
-let validCodes=JSON.parse(localStorage.getItem("validCodes")||`["SOMA-1234","SOMA-4321"]`);
-let usedCodes=JSON.parse(localStorage.getItem("usedCodes")||`[]`);
-let winners=JSON.parse(localStorage.getItem("winners")||`[]`);
-let agents=JSON.parse(localStorage.getItem("agents")||`[]`);
-let curQ=[],qi=0,score=0,playerCode="";
-function save(){localStorage.setItem("somaQ",JSON.stringify(QUESTIONS));localStorage.setItem("validCodes",JSON.stringify(validCodes));localStorage.setItem("usedCodes",JSON.stringify(usedCodes));localStorage.setItem("winners",JSON.stringify(winners));localStorage.setItem("agents",JSON.stringify(agents));}
-function goHome(){["play","agent","adminLogin","admin"].forEach(id=>document.getElementById(id).classList.add("hidden"));document.getElementById("home").classList.remove("hidden");}
-function showPlay(){goHome();document.getElementById("home").classList.add("hidden");document.getElementById("play").classList.remove("hidden");}
-function showAgent(){goHome();document.getElementById("home").classList.add("hidden");document.getElementById("agent").classList.remove("hidden");}
-function showAdminLogin(){goHome();document.getElementById("home").classList.add("hidden");document.getElementById("adminLogin").classList.remove("hidden");}
-function checkCode(){let c=document.getElementById("agCode").value.trim().toUpperCase();if(validCodes.includes(c)&&!usedCodes.includes(c))document.getElementById("agRes").innerText="✅ VALID - Not Used Yet";else if(usedCodes.includes(c))document.getElementById("agRes").innerText="❌ ALREADY USED";else document.getElementById("agRes").innerText="❌ INVALID CODE";}
-function startPlay(){let c=document.getElementById("codeIn").value.trim().toUpperCase();if(!validCodes.includes(c)){alert("Invalid Code!");return;}if(usedCodes.includes(c)){alert("Code Already Used!");return;}playerCode=c;curQ=[...QUESTIONS].sort(()=>Math.random()-0.5).slice(0,5);qi=0;score=0;showQ();}
-function showQ(){if(qi>=curQ.length){let name=prompt("You scored "+score+"/"+curQ.length+" - Enter Your Name for Winners Board:");if(name){winners.push({name:name,score:score,code:playerCode,date:new Date().toLocaleDateString()});usedCodes.push(playerCode);save();}document.getElementById("quiz").innerHTML=`<h2>🎉 DONE! Score: ${score}/${curQ.length}</h2><button onclick="goHome()">HOME</button>`;return;}let q=curQ[qi];document.getElementById("quiz").innerHTML=`<h3>Q${qi+1}: ${q.q} <br><small>${q.cat}</small></h3>`+q.a.map((o,i)=>`<div class="opt" onclick="answer(${i})">${o}</div>`).join("");}
-function answer(i){if(i===curQ[qi].ans)score++;qi++;showQ();}
-function genCode(){let c="SOMA-"+Math.floor(1000+Math.random()*9000);validCodes.push(c);save();alert("New Code: "+c);showAdmin();}
-function clearUsedCodes(){if(!confirm("Clear ALL Used Codes?"))return;usedCodes=[];save();alert("✅ Used Codes Cleared! Old codes can be used again!");showAdmin();}
-function clearAll(){if(!confirm("RESET ALL? This deletes all codes!"))return;validCodes=[];usedCodes=[];save();alert("All Codes Reset!");showAdmin(); function adminLogin(){let p=document.getElementById("passIn").value;let saved=localStorage.getItem("adminPass")||"soma4321";if(p===saved){document.getElementById("adminLogin").classList.add("hidden");document.getElementById("admin").classList.remove("hidden");showAdmin();}else alert("Wrong Password!");}
-function changePass(){let n=prompt("Enter New Admin Password:");if(n){localStorage.setItem("adminPass",n);alert("Password Changed to: "+n);}}
-function showAdmin(){document.getElementById("admin").innerHTML=`<h3>ADMIN PANEL</h3><p><b>Valid Codes:</b> ${validCodes.join(", ")||"None"}</p><p><b>Used Codes (${usedCodes.length}):</b> ${usedCodes.join(", ")||"None"}</p><button onclick="genCode()" style="background:#22c55e">🎲 GENERATE PLAY CODE</button><button onclick="clearUsedCodes()" style="background:#ef4444">🗑️ CLEAR USED CODES</button><button onclick="changePass()" style="background:#facc15;color:#000">🔑 CHANGE PASSWORD</button><button onclick="clearAll()" style="background:#64748b">RESET ALL CODES</button><hr><b>ADD QUESTION</b><select id="qcat"><option>BUWUNI</option><option>NANKONKOLO</option></select><input id="qq" placeholder="Question"><input id="qa" placeholder="Option A"><input id="qb" placeholder="Option B"><input id="qc" placeholder="Option C"><input id="qd" placeholder="Option D"><select id="qans"><option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option><option value="3">Correct: D</option></select><button onclick="addQ()">ADD QUESTION</button><hr><b>ADD AGENT</b><input id="agname" placeholder="Agent Name"><input id="agphone" placeholder="Agent Phone"><button onclick="addAgent()">ADD AGENT</button><hr><b>🏆 WINNERS</b><div id="winners"></div><b>👥 AGENTS</b><div id="agents"></div><b>❓ ALL QUESTIONS</b><div id="allq"></div><button onclick="goHome()" style="background:#64748b">LOGOUT</button>`;showWinners();showAgents();showAllQ();}
-function addQ(){let q={cat:document.getElementById("qcat").value,q:document.getElementById("qq").value,a:[document.getElementById("qa").value,document.getElementById("qb").value,document.getElementById("qc").value,document.getElementById("qd").value],ans:parseInt(document.getElementById("qans").value)};if(!q.q){alert("Enter Question");return;}QUESTIONS.push(q);save();alert("Question Added!");showAdmin();}
-function addAgent(){let n=document.getElementById("agname").value,p=document.getElementById("agphone").value;if(!n)return;agents.push({name:n,phone:p});save();alert("Agent Added!");showAdmin();}
-function showWinners(){document.getElementById("winners").innerHTML=winners.map(w=>`<p>${w.name} - ${w.score} - ${w.code}</p>`).join("")||"<p>No winners yet</p>";}
-function showAgents(){document.getElementById("agents").innerHTML=agents.map(a=>`<p>${a.name} - ${a.phone}</p>`).join("")||"<p>No agents yet</p>";}
-function showAllQ(){document.getElementById("allq").innerHTML=QUESTIONS.map((q,i)=>`<p>${i+1}. ${q.q} [${q.cat}] <button onclick="delQ(${i})" style="width:auto;padding:5px;background:#ef4444">Delete</button></p>`).join("");}
-function delQ(i){QUESTIONS.splice(i,1);save();showAdmin();}
-</script></body></html>

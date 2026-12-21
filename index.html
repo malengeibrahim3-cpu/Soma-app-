@@ -1,1 +1,38 @@
-
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOMA</title>
+<style>
+body{background:#0f172a;color:#fff;font-family:Arial;text-align:center;margin:0;padding:10px}
+.card{background:#1e293b;padding:15px;border-radius:12px;margin:10px auto;max-width:500px}
+button{background:#22c55e;color:#fff;border:0;padding:12px;width:100%;border-radius:8px;margin:5px 0;font-size:16px;font-weight:bold}
+input,select{width:95%;padding:10px;margin:5px 0;border-radius:8px;border:0}
+.opt{background:#334155;padding:12px;margin:5px 0;border-radius:8px;text-align:left}
+.hidden{display:none}
+</style></head><body>
+<h1>SOMA QUIZ</h1>
+<div id="home" class="card">
+<button onclick="showPlay()">PLAY</button>
+<button onclick="showAgent()">AGENT</button>
+<button onclick="showAdminLogin()">ADMIN</button>
+</div>
+<div id="play" class="card hidden">
+<h3>ENTER PLAY CODE</h3>
+<input id="codeIn" placeholder="e.g SOMA-XXXX">
+<button onclick="startPlay()">START PLAY</button>
+<button onclick="goHome()" style="background:#64748b">BACK</button>
+<div id="quiz"></div>
+</div>
+<div id="agent" class="card hidden">
+<h3>AGENT PANEL</h3>
+<input id="agCode" placeholder="Enter Play Code to Check">
+<button onclick="checkCode()">CHECK CODE</button>
+<p id="agRes"></p>
+<button onclick="goHome()" style="background:#64748b">BACK</button>
+</div>
+<div id="adminLogin" class="card hidden">
+<h3>ADMIN LOGIN</h3>
+<input id="passIn" type="password" placeholder="Admin Password">
+<button onclick="adminLogin()">LOGIN</button>
+<button onclick="goHome()" style="background:#64748b">BACK</button>
+</div>
+<div id="admin" class="card hidden"></div>

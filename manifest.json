@@ -1,11 +1,17 @@
 {
   "name": "SOMA APP",
   "short_name": "SOMA",
-  "start_url": "./index.html",
+  "start_url": "/Soma-app-/",
+  "scope": "/Soma-app-/",
   "display": "standalone",
   "background_color": "#0f1e3c",
   "theme_color": "#ffc800",
   "icons": [
+    {
+      "src": "soma-icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
     {
       "src": "soma-icon.png",
       "sizes": "512x512",

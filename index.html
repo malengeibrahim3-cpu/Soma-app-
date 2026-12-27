@@ -285,16 +285,16 @@ function showNtfyStatus(message, color){
 
 function notifyIbra(msg){
   showNtfyStatus("Sending notification to SOMA topic...", "#facc15");
+  // Send a simple text POST without trying to read the cross-origin response.
   return fetch("https://ntfy.sh/"+encodeURIComponent(NTFY_TOPIC), {
     method:"POST",
-    headers:{"Content-Type":"text/plain;charset=UTF-8"},
+    mode:"no-cors",
     body:msg
-  }).then(function(response){
-    if(!response.ok){ throw new Error("ntfy server returned HTTP "+response.status); }
-    showNtfyStatus("Notification sent successfully to ntfy.", "#22c55e");
+  }).then(function(){
+    showNtfyStatus("Notification request sent. Check ntfy to confirm it arrived.", "#22c55e");
     return true;
   }).catch(function(error){
-    showNtfyStatus("Notification failed: "+error.message+". Check internet access and try again.", "#f87171");
+    showNtfyStatus("Could not send notification: "+error.message+". Check internet access and try again.", "#f87171");
     console.error("SOMA ntfy error:", error);
     return false;
   });

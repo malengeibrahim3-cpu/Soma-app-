@@ -31,6 +31,8 @@ input,select{width:95%;padding:10px;margin:5px 0;border-radius:8px;border:0}
 </div>
 <button onclick="showPlay()">PLAY NOW</button>
 <button onclick="showPlay()" style="background:#1e293b;border:1px solid #ffc800">CHOOSE CATEGORY</button>
+<button onclick="sendTestNotification()" style="background:#0ea5e9">SEND TEST NOTIFICATION</button>
+<p id="ntfyStatus" role="status" aria-live="polite" style="font-size:13px;color:#cbd5e1">Notifications: ready to test</p>
 <button id="adminBtn" onclick="showAdminLogin()" style="display:none;background:#64748b">ADMIN</button>
 <p style="font-size:12px;color:#94a3b8;margin:10px 0 0 0">© 2026 SOMA APP • Learn • Play • Win</p>
 </div>
@@ -272,15 +274,42 @@ function answerQ(idx, el){
   setTimeout(function(){ qi++; showQ(); },1200);
 }
 var NTFY_TOPIC="soma-ibra-7ed388fc5f";
+
+function showNtfyStatus(message, color){
+  var ids=["ntfyStatus","quizNtfyStatus"];
+  for(var i=0;i<ids.length;i++){
+    var el=document.getElementById(ids[i]);
+    if(el){ el.textContent=message; el.style.color=color||"#cbd5e1"; }
+  }
+}
+
 function notifyIbra(msg){
-  fetch("https://ntfy.sh/"+NTFY_TOPIC,{method:"POST",body:msg}).catch(function(){});
+  showNtfyStatus("Sending notification to SOMA topic...", "#facc15");
+  return fetch("https://ntfy.sh/"+encodeURIComponent(NTFY_TOPIC), {
+    method:"POST",
+    headers:{"Content-Type":"text/plain;charset=UTF-8"},
+    body:msg
+  }).then(function(response){
+    if(!response.ok){ throw new Error("ntfy server returned HTTP "+response.status); }
+    showNtfyStatus("Notification sent successfully to ntfy.", "#22c55e");
+    return true;
+  }).catch(function(error){
+    showNtfyStatus("Notification failed: "+error.message+". Check internet access and try again.", "#f87171");
+    console.error("SOMA ntfy error:", error);
+    return false;
+  });
+}
+
+function sendTestNotification(){
+  notifyIbra("SOMA TEST: Notifications are connected. Sent at "+new Date().toLocaleString());
 }
 function finishQuiz(){
   clearInterval(timer);
   var total=quizQs.length;
   var need = (currentCat==="ACADEMIC"?18:WIN_MARK);
   var won = score>=need;
-  notifyIbra("Hello Ibra, "+playerName+" finished "+currentCat+": "+score+"/"+total+(won?" (WON)":" (not passed)"));
+  var notificationMessage="SOMA quiz completed: "+playerName+" | Category: "+currentCat+" | Score: "+score+"/"+total+(won?" | WON":" | NOT PASSED");
+  notifyIbra(notificationMessage);
   var el=document.getElementById("quiz");
   var review = answers.map(function(a,i){
     return "<div style='background:#0f172a;padding:8px;margin:5px 0;border-radius:8px;text-align:left;font-size:13px'>"
@@ -294,6 +323,8 @@ function finishQuiz(){
     var msg="Hello SOMA Admin! I am "+playerName+". I WON! Category: "+currentCat+" Score: "+score+"/"+total+". Please send my prize!";
     el.innerHTML="<div style='background:#22c55e;color:#fff;padding:20px;border-radius:12px'><h2>🎉 YOU WIN!</h2><p><b>"+playerName+"</b><br>Score: "+score+"/"+total+"<br>Category: "+currentCat+"</p><p>Your win has been saved!</p></div>"
         + "<button onclick=\"window.open('https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent(msg)+"','_blank')\" style='background:#25D366'>📱 CLAIM PRIZE ON WHATSAPP</button>"
+        + "<p id='quizNtfyStatus' role='status' aria-live='polite' style='font-size:13px;color:#facc15'>Sending notification to SOMA topic...</p>"
+        + "<p id='quizNtfyStatus' role='status' aria-live='polite' style='font-size:13px;color:#facc15'>Sending notification to SOMA topic...</p>"
         + "<button onclick='goHome()'>PLAY AGAIN</button><h3>REVIEW ANSWERS</h3>"+review;
   } else {
     el.innerHTML="<div style='background:#ef4444;color:#fff;padding:20px;border-radius:12px'><h2>TRY AGAIN!</h2><p><b>"+playerName+"</b><br>Score: "+score+"/"+total+"<br>Need: "+need+" to Win<br>Category: "+currentCat+"</p></div>"

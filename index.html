@@ -31,9 +31,6 @@ input,select{width:95%;padding:10px;margin:5px 0;border-radius:8px;border:0}
 </div>
 <button onclick="showPlay()">PLAY NOW</button>
 <button onclick="showPlay()" style="background:#1e293b;border:1px solid #ffc800">CHOOSE CATEGORY</button>
-<button onclick="sendTestNotification()" style="background:#0ea5e9">SEND TEST NOTIFICATION</button>
-<p id="ntfyStatus" role="status" aria-live="polite" style="font-size:13px;color:#cbd5e1">Notifications: ready to test</p>
-<button id="adminBtn" onclick="showAdminLogin()" style="display:none;background:#64748b">ADMIN</button>
 <p style="font-size:12px;color:#94a3b8;margin:10px 0 0 0">© 2026 SOMA APP • Learn • Play • Win</p>
 </div>
 <div id="play" class="card hidden">
@@ -73,22 +70,26 @@ input,select{width:95%;padding:10px;margin:5px 0;border-radius:8px;border:0}
 <button onclick="goHome()" style="background:#64748b">BACK</button>
 <div id="quiz"></div>
 </div>
-<div id="adminLogin" class="card hidden">
-<h3>ADMIN LOGIN</h3>
-<input id="passIn" type="password" placeholder="Admin Password">
+<div id="admin" class="card hidden">
+<h3>ADMIN</h3>
+<input id="admEmail" type="email" placeholder="Email"><input id="admPass" type="password" placeholder="Password">
 <button onclick="adminLogin()">LOGIN</button>
+<div id="admTools" class="hidden">
+<button onclick="loadPlays()">REFRESH</button><div id="playList"></div>
+<h3>WIN MARK</h3><input id="admMark" type="number" value="16"><button onclick="saveMark()">SAVE</button>
+<h3>ADD QUESTION</h3><input id="nqCat" placeholder="Category code e.g. S1"><input id="nqText" placeholder="Question"><input id="nqA" placeholder="CORRECT answer"><input id="nqB" placeholder="Wrong answer"><input id="nqC" placeholder="Wrong answer"><input id="nqD" placeholder="Wrong answer"><button onclick="addQuestion()">ADD</button>
+</div>
 <button onclick="goHome()" style="background:#64748b">BACK</button>
 </div>
-<div id="admin" class="card hidden"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-var ADMIN_WA = localStorage.getItem("adminWA") || "256745061432";
-var WIN_MARK = parseInt(localStorage.getItem("winMark") || "16");
-var isBoss = window.location.search.indexOf("boss=1") !== -1 || localStorage.getItem("isBoss") === "yes";
-if(window.location.search.indexOf("boss=1") !== -1){ localStorage.setItem("isBoss","yes"); }
+(function(){
+var ADMIN_WA = "256745061432";
+var WIN_MARK = 16;
 function goHome(){ var cards=document.querySelectorAll(".card"); for(var i=0;i<cards.length;i++){cards[i].classList.add("hidden");} document.getElementById("home").classList.remove("hidden"); }
 function showPlay(){ var cards=document.querySelectorAll(".card"); for(var i=0;i<cards.length;i++){cards[i].classList.add("hidden");} document.getElementById("play").classList.remove("hidden"); }
-function showAdminLogin(){ var cards=document.querySelectorAll(".card"); for(var i=0;i<cards.length;i++){cards[i].classList.add("hidden");} document.getElementById("adminLogin").classList.remove("hidden"); }
-window.addEventListener("load", function(){ if(isBoss){ var b=document.getElementById("adminBtn"); if(b) b.style.display="block"; } });
 var QUESTIONS = [];
 var winners = [];
 try{ winners = JSON.parse(localStorage.getItem("winners") || "[]"); }catch(e){ winners = []; }
@@ -163,38 +164,8 @@ addBatch("ACADEMIC|The capital of China|Beijing|Shanghai|Hong Kong|Delhi|0~FOOT|
 // ===== PHASE 7 - LOGIC + ADMIN + FINAL =====
 var playerName="", currentCat="", quizQs=[], qi=0, score=0, timer=null, timeLeft=30, answers=[];
 function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
-function adminLogin(){
-  var p=document.getElementById("passIn").value;
-  if(p==="SOMA2026"){
-    var cards=document.querySelectorAll(".card"); for(var i=0;i<cards.length;i++){cards[i].classList.add("hidden");}
-    document.getElementById("admin").classList.remove("hidden");
-    showAdmin();
-  } else { alert("Wrong Password!"); }
-}
-function showAdmin(){
-  var el=document.getElementById("admin");
-  var need = WIN_MARK;
-  var list = winners.length ? winners.map(function(w,i){ return "<div style='background:#0f172a;padding:8px;margin:5px 0;border-radius:8px;text-align:left'>"+(i+1)+". <b>"+w.name+"</b> - "+w.cat+" - "+w.score+"/18 - "+w.date+"</div>"; }).join("") : "<p>No winners yet</p>";
-  el.innerHTML = "<h3>ADMIN PANEL</h3>"
-    + "<p>Total Questions: <b>"+QUESTIONS.length+"</b> | Winners: <b>"+winners.length+"</b></p>"
-    + "<b>Admin WhatsApp Number:</b><input id='waIn' value='"+ADMIN_WA+"' placeholder='256...'>"
-    + "<b>Win Mark (out of 18, for ALL/Mixed):</b><input id='markIn' type='number' value='"+WIN_MARK+"'>"
-    + "<button onclick='saveAdmin()'>SAVE SETTINGS</button>"
-    + "<button onclick='clearWinners()' style='background:#ef4444'>CLEAR ALL WINNERS</button>"
-    + "<button onclick='goHome()' style='background:#64748b'>BACK HOME</button>"
-    + "<h3>WINNERS LIST</h3>" + list;
-}
-function saveAdmin(){
-  ADMIN_WA=document.getElementById("waIn").value.trim() || ADMIN_WA;
-  WIN_MARK=parseInt(document.getElementById("markIn").value) || 16;
-  localStorage.setItem("adminWA",ADMIN_WA);
-  localStorage.setItem("winMark",WIN_MARK);
-  alert("Saved! WhatsApp: "+ADMIN_WA+" | Win Mark: "+WIN_MARK);
-  showAdmin();
-}
-function clearWinners(){ if(confirm("Clear all winners?")){ winners=[]; localStorage.setItem("winners","[]"); showAdmin(); } }
 function startPlay(){
-  playerName=document.getElementById("playerNameIn").value.trim();
+  playerName=document.getElementById("playerNameIn").value.replace(/[<>&"'`]/g,"").trim().slice(0,30);
   if(!playerName){ alert("Please enter your name first!"); return; }
   currentCat=document.getElementById("catPick").value;
   var pool=[];
@@ -224,7 +195,9 @@ function startPlay(){
 }
 var curOrder=[0,1,2,3];
 function letterOf(i){ return ["A","B","C","D"][curOrder.indexOf(i)]; }
+var answered=false;
 function showQ(){
+  answered=false;
   if(qi>=quizQs.length){ finishQuiz(); return; }
   var q=quizQs[qi];
   var total=quizQs.length;
@@ -236,7 +209,7 @@ function showQ(){
   curOrder=order;
   for(var k=0;k<4;k++){
     var idx=order[k];
-    opts += "<div class='opt' onclick='answerQ("+idx+",this)'>"+["A","B","C","D"][k]+". "+q.a[idx]+"</div>";
+    opts += "<div class='opt' onclick='answerQ("+k+",this)'>"+["A","B","C","D"][k]+". "+q.a[idx]+"</div>";
   }
   el.innerHTML = "<div class='watermark'>SOMA • "+(playerName||"")+"</div>"
     + "<div style='background:#0f172a;padding:12px;border-radius:10px;margin-top:10px'>"
@@ -256,7 +229,11 @@ function showQ(){
     if(timeLeft<=0){ clearInterval(timer); answers.push({q:q.q, picked:"NO ANSWER - TIME UP", correct:letterOf(q.ans), ok:false}); qi++; showQ(); }
   },1000);
 }
-function answerQ(idx, el){
+function answerQ(pos, el){
+  var idx=curOrder[pos];
+  if(idx===undefined) return;
+  if(answered) return;
+  answered=true;
   clearInterval(timer);
   var q=quizQs[qi];
   var opts=document.querySelectorAll("#quiz .opt");
@@ -273,43 +250,12 @@ function answerQ(idx, el){
   answers.push({q:q.q, picked:letterOf(idx), correct:letterOf(q.ans), ok:isRight});
   setTimeout(function(){ qi++; showQ(); },1200);
 }
-var NTFY_TOPIC="soma-ibra-7ed388fc5f";
-
-function showNtfyStatus(message, color){
-  var ids=["ntfyStatus","quizNtfyStatus"];
-  for(var i=0;i<ids.length;i++){
-    var el=document.getElementById(ids[i]);
-    if(el){ el.textContent=message; el.style.color=color||"#cbd5e1"; }
-  }
-}
-
-function notifyIbra(msg){
-  showNtfyStatus("Sending notification to SOMA topic...", "#facc15");
-  // Send a simple text POST without trying to read the cross-origin response.
-  return fetch("https://ntfy.sh/"+encodeURIComponent(NTFY_TOPIC), {
-    method:"POST",
-    mode:"no-cors",
-    body:msg
-  }).then(function(){
-    showNtfyStatus("Notification request sent. Check ntfy to confirm it arrived.", "#22c55e");
-    return true;
-  }).catch(function(error){
-    showNtfyStatus("Could not send notification: "+error.message+". Check internet access and try again.", "#f87171");
-    console.error("SOMA ntfy error:", error);
-    return false;
-  });
-}
-
-function sendTestNotification(){
-  notifyIbra("SOMA TEST: Notifications are connected. Sent at "+new Date().toLocaleString());
-}
 function finishQuiz(){
   clearInterval(timer);
   var total=quizQs.length;
   var need = (currentCat==="ACADEMIC"?18:WIN_MARK);
   var won = score>=need;
-  var notificationMessage="SOMA quiz completed: "+playerName+" | Category: "+currentCat+" | Score: "+score+"/"+total+(won?" | WON":" | NOT PASSED");
-  notifyIbra(notificationMessage);
+  savePlay(total,won);
   var el=document.getElementById("quiz");
   var review = answers.map(function(a,i){
     return "<div style='background:#0f172a;padding:8px;margin:5px 0;border-radius:8px;text-align:left;font-size:13px'>"
@@ -323,12 +269,60 @@ function finishQuiz(){
     var msg="Hello SOMA Admin! I am "+playerName+". I WON! Category: "+currentCat+" Score: "+score+"/"+total+". Please send my prize!";
     el.innerHTML="<div style='background:#22c55e;color:#fff;padding:20px;border-radius:12px'><h2>🎉 YOU WIN!</h2><p><b>"+playerName+"</b><br>Score: "+score+"/"+total+"<br>Category: "+currentCat+"</p><p>Your win has been saved!</p></div>"
         + "<button onclick=\"window.open('https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent(msg)+"','_blank')\" style='background:#25D366'>📱 CLAIM PRIZE ON WHATSAPP</button>"
-        + "<p id='quizNtfyStatus' role='status' aria-live='polite' style='font-size:13px;color:#facc15'>Sending notification to SOMA topic...</p>"
-        + "<p id='quizNtfyStatus' role='status' aria-live='polite' style='font-size:13px;color:#facc15'>Sending notification to SOMA topic...</p>"
         + "<button onclick='goHome()'>PLAY AGAIN</button><h3>REVIEW ANSWERS</h3>"+review;
   } else {
     el.innerHTML="<div style='background:#ef4444;color:#fff;padding:20px;border-radius:12px'><h2>TRY AGAIN!</h2><p><b>"+playerName+"</b><br>Score: "+score+"/"+total+"<br>Need: "+need+" to Win<br>Category: "+currentCat+"</p></div>"
         + "<button onclick='goHome()'>PLAY AGAIN</button><h3>REVIEW ANSWERS</h3>"+review;
   }
 }
+// ===== ADMIN (FIREBASE) =====
+var firebaseConfig={apiKey:"AIzaSyB3riTNWRc3ivwavlziCXNHOeaoND7qRmc",authDomain:"soma-app-d0bc6.firebaseapp.com",projectId:"soma-app-d0bc6",appId:"1:37465583214:web:2ec36f60f5008bf685c07f"};
+var db=null, auth=null;
+if(window.firebase && firebaseConfig.apiKey!=="PASTE"){
+  firebase.initializeApp(firebaseConfig); db=firebase.firestore(); auth=firebase.auth();
+  db.collection("settings").doc("game").get().then(function(d){ if(d.exists) WIN_MARK=d.data().winMark; }).catch(function(){});
+  db.collection("questions").get().then(function(r){ r.forEach(function(d){ var q=d.data(); QUESTIONS.push({cat:q.cat,q:q.q,a:q.a,ans:q.ans}); }); }).catch(function(){});
+}
+function savePlay(total,won){
+  if(db) db.collection("plays").add({name:playerName,cat:currentCat,score:score,total:total,won:won,time:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){});
+}
+function $(id){ return document.getElementById(id); }
+function fail(e){ alert("Failed: "+e.message); }
+function adminLogin(){
+  if(!auth){ alert("Firebase is not set up yet."); return; }
+  auth.signInWithEmailAndPassword($("admEmail").value.trim(),$("admPass").value).then(loadPlays).catch(fail);
+}
+function loadPlays(){
+  db.collection("plays").orderBy("time","desc").limit(100).get().then(function(r){
+    $("admTools").classList.remove("hidden");
+    var list=$("playList"); list.innerHTML="";
+    r.forEach(function(d){
+      var p=d.data(), row=document.createElement("div"), del=document.createElement("button");
+      row.style.cssText="background:#0f172a;padding:8px;margin:5px 0;border-radius:8px";
+      row.textContent=p.name+" | "+p.cat+" | "+p.score+"/"+p.total+(p.won?" | WON":"")+" | "+(p.time?p.time.toDate().toLocaleString():"");
+      del.textContent="Delete";
+      del.onclick=function(){ if(confirm("Delete this record?")) d.ref.delete().then(loadPlays).catch(fail); };
+      row.appendChild(del); list.appendChild(row);
+    });
+    if(r.empty) list.textContent="No plays yet";
+  }).catch(fail);
+}
+function saveMark(){
+  var m=parseInt($("admMark").value);
+  if(!(m>=1&&m<=18)){ alert("Enter 1 to 18"); return; }
+  db.collection("settings").doc("game").set({winMark:m}).then(function(){ WIN_MARK=m; alert("Saved"); }).catch(fail);
+}
+function addQuestion(){
+  var v=["nqCat","nqText","nqA","nqB","nqC","nqD"].map(function(i){ return $(i).value.replace(/[<>]/g,"").trim(); });
+  if(v.indexOf("")!==-1){ alert("Fill every box"); return; }
+  var q={cat:v[0].toUpperCase(),q:v[1],a:v.slice(2),ans:0};
+  db.collection("questions").add(q).then(function(){ QUESTIONS.push(q); alert("Question added"); }).catch(fail);
+}
+if(window.location.search.indexOf("boss=1")!==-1){
+  var cards=document.querySelectorAll(".card"); for(var i=0;i<cards.length;i++){cards[i].classList.add("hidden");}
+  $("admin").classList.remove("hidden");
+}
+window.adminLogin=adminLogin; window.loadPlays=loadPlays; window.saveMark=saveMark; window.addQuestion=addQuestion;
+window.showPlay=showPlay; window.goHome=goHome; window.startPlay=startPlay; window.answerQ=answerQ;
+})();
 </script></body></html>
